@@ -1,8 +1,8 @@
 # NigeriaGeo Pro
 
 **A free web and mobile tool for converting coordinates and working with map data in Nigeria.**
-
-Live demo: https://nigeria-geopropage.vercel.app/
+live demo of prototype:https://nigeria-geo-pro.vercel.app/
+Live app download page: https://nigeria-geopropage.vercel.app/
 
 ---
 
