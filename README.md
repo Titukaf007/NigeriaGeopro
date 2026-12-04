@@ -61,7 +61,7 @@ NigeriaGeo Pro is also available as a mobile app.
 
 You do not need to install anything.
 
-1. Download or clone this project: `git clone https://github.com/Ajigu777/<repository-name>.git`
+1. Download or clone this project: `git clone https://github.com/Titukaf007/NigeriaGeopro.git
 2. Open the project folder.
 3. Double-click `index.html`. It opens in your browser.
 
@@ -109,4 +109,3 @@ BTech in Surveying and Geoinformatics, Federal University of Technology, Minna.
 - Email: ajiguabomkafewo@gmail.com
 - Phone: 09027110285
 
-## Licence
