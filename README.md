@@ -55,8 +55,8 @@ It started as a web app built with plain **HTML, CSS and JavaScript**, which run
 NigeriaGeo Pro is also available as a mobile app.
 
 - **Platform:** *(Android / iOS: add yours here)*
-- **How to get it:** *(add your APK, Play Store or download link here)*
-
+- **How to get it:**
+(https://nigeria-geopropage.vercel.app/)
 ## How to run it on your own computer
 
 You do not need to install anything.
@@ -64,8 +64,6 @@ You do not need to install anything.
 1. Download or clone this project: `git clone https://github.com/Ajigu777/<repository-name>.git`
 2. Open the project folder.
 3. Double-click `index.html`. It opens in your browser.
-
-*(Replace `<repository-name>` with the name of this repository on GitHub.)*
 
 ## Project structure
 
@@ -102,15 +100,13 @@ These are ideas I want to build next. They are **not** in the tool yet.
 
 ## About the developer
 
-**Ajiguabom Titus Kafewo**, founder of Kafecodes Technology Studio, Zaria, Kaduna State, Nigeria.
-BSc in Surveying and Geoinformatics, Federal University of Technology, Minna.
+**Ajiguabom Titus Kafewo**,
+BTech in Surveying and Geoinformatics, Federal University of Technology, Minna.
 
-- Portfolio: https://kafecode.vercel.app/
+- Portfolio: https://kafecodes.vercel.app/
 - GitHub: https://github.com/Ajigu777
 - LinkedIn: https://www.linkedin.com/in/kafewo-ajiguabom-titus-9294b2334
 - Email: ajiguabomkafewo@gmail.com
 - Phone: 09027110285
 
 ## Licence
-
-*Add your licence here (for example MIT), or state "All rights reserved" if you do not want others to reuse the code.*
