@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NigeriaGeo Pro — Survey Coordinate Transformation System</title>
+
+  <!-- ── Google Fonts ── -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- ── Leaflet CSS (must come before our styles) ── -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <!-- ── Application Stylesheet ── -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     HEADER
+     ════════════════════════════════════════════ -->
+<header class="app-header">
+  <div class="header-brand">
+    <div class="brand-icon">NG</div>
+    <div class="brand-text">
+      <h1>NigeriaGeo Pro</h1>
+      <div class="subtitle">Survey Coordinate Transformation &amp; Validation System</div>
+    </div>
+  </div>
+  <div class="header-badges">
+    <div class="badge">Minna Datum</div>
+    <div class="badge">WGS84</div>
+    <div class="badge">v2.1.0</div>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════
+     MOBILE TOGGLE BAR (hidden on desktop)
+     ════════════════════════════════════════════ -->
+<div class="mobile-toggle" id="mobileToggle">
+  <button id="toggleForm" class="active" onclick="showMobilePanel('form')">📋 Form</button>
+  <button id="toggleMap"  onclick="showMobilePanel('map')">🗺 Map</button>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MAIN LAYOUT  (left panel + right panel)
+     ════════════════════════════════════════════ -->
+<div class="app-main">
+
+  <!-- ─── LEFT PANEL ─────────────────────────── -->
+  <div class="left-panel">
+
+    <!-- Tab Bar -->
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('single')">📍 Single Point</div>
+      <div class="tab"        onclick="switchTab('batch')">📂 Batch CSV</div>
+      <div class="tab"        onclick="switchTab('info')">ℹ️ CRS Reference</div>
+    </div>
+
+    <!-- ══ SINGLE POINT TAB ══════════════════════ -->
+    <div class="tab-panel active" id="tab-single">
+      <div class="panel-body">
+
+        <!-- Source CRS -->
+        <div class="form-card">
+          <div class="form-card-header">① Source Coordinate Reference System</div>
+          <div class="form-card-body">
+            <div class="field-group">
+              <label class="field-label" for="srcCrs">
+                Source CRS
+                <span class="tooltip-icon" data-tip="Select the CRS that your input coordinates are measured in.">?</span>
+              </label>
+              <select id="srcCrs" onchange="onCrsChange()"></select>
+            </div>
+            <div class="crs-info-grid" id="srcCrsInfo"></div>
+          </div>
+        </div>
+
+        <!-- Target CRS -->
+        <div class="form-card">
+          <div class="form-card-header">② Target Coordinate Reference System</div>
+          <div class="form-card-body">
+            <div class="field-group">
+              <label class="field-label" for="tgtCrs">
+                Target CRS
+                <span class="tooltip-icon" data-tip="Select the CRS you want to transform your coordinates into.">?</span>
+              </label>
+              <select id="tgtCrs" onchange="onCrsChange()"></select>
+            </div>
+            <div class="crs-info-grid" id="tgtCrsInfo"></div>
+          </div>
+        </div>
+
+        <!-- Transformation Pipeline -->
+        <div class="form-card">
+          <div class="form-card-header info">⇄ Transformation Pipeline</div>
+          <div class="form-card-body">
+            <div class="pipeline" id="pipelineDisplay">
+              <span class="pipeline-step" style="background:#888">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Input Coordinates -->
+        <div class="form-card">
+          <div class="form-card-header gold">③ Input Coordinates</div>
+          <div class="form-card-body">
+            <div id="inputFieldsContainer"></div>
+            <div id="validationAlerts"></div>
+          </div>
+        </div>
+
+        <!-- Transform Button -->
+        <button class="btn btn-primary btn-block"
+                style="font-size:18px; padding:16px;"
+                onclick="performTransform()">
+          🔄 Transform Coordinates
+        </button>
+
+        <!-- Result Card (hidden until transform runs) -->
+        <div class="form-card" id="resultCard" style="display:none;">
+          <div class="form-card-header gold">④ Transformation Result</div>
+          <div class="form-card-body">
+            <div class="result-coords" id="resultCoords"></div>
+            <div id="resultAlerts"></div>
+            <hr class="divider">
+            <div class="field-group">
+              <div class="field-label">WGS84 for Map Visualization</div>
+              <div class="crs-info-grid">
+                <div class="crs-info-item">
+                  <div class="label">Latitude</div>
+                  <div class="value" id="wgs84Lat">—</div>
+                </div>
+                <div class="crs-info-item">
+                  <div class="label">Longitude</div>
+                  <div class="value" id="wgs84Lon">—</div>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="exportSingle()">
+              ⬇ Export as CSV
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /tab-single -->
+
+    <!-- ══ BATCH CSV TAB ═════════════════════════ -->
+    <div class="tab-panel" id="tab-batch">
+      <div class="panel-body">
+
+        <div class="form-card">
+          <div class="form-card-header">Batch CSV Transformation</div>
+          <div class="form-card-body">
+
+            <div class="crs-info-grid">
+              <div class="field-group">
+                <label class="field-label">Source CRS</label>
+                <select id="batchSrc"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Target CRS</label>
+                <select id="batchTgt"></select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label">
+                CSV Format
+                <span class="tooltip-icon" data-tip="Column order: ID, X/Easting/Lon, Y/Northing/Lat. Header row required.">?</span>
+              </div>
+              <div class="alert alert-info visible" style="font-size:13px;">
+                <span class="alert-icon">📋</span>
+                <div>
+                  CSV format: <code>ID, X/Lon, Y/Lat</code> (header required).
+                  Download a
+                  <a href="#" onclick="downloadTemplate(); return false;"
+                     style="color:var(--blue-info); font-weight:700;">sample template</a>.
+                </div>
+              </div>
+            </div>
+
+            <!-- File drop zone -->
+            <div class="file-drop"
+                 id="fileDrop"
+                 onclick="document.getElementById('csvInput').click()"
+                 ondragover="dragOver(event)"
+                 ondragleave="dragLeave(event)"
+                 ondrop="dropFile(event)">
+              <div class="drop-icon">📂</div>
+              <p><strong>Click to select CSV file</strong> or drag &amp; drop here</p>
+              <p style="font-size:13px; color:var(--text-light); margin-top:4px;">Supported: .csv, .txt</p>
+            </div>
+
+            <!-- Hidden file input -->
+            <input type="file"
+                   id="csvInput"
+                   accept=".csv,.txt"
+                   style="display:none"
+                   onchange="loadCSV(this)">
+
+            <!-- Progress bar -->
+            <div class="progress-bar-wrap" id="batchProgress" style="display:none">
+              <div class="progress-bar" id="batchBar"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Batch results table (hidden until file processed) -->
+        <div id="batchResultWrap" style="display:none">
+          <div class="form-card">
+            <div class="form-card-header gold">Batch Results</div>
+            <div class="form-card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:14px; color:var(--text-mid);" id="batchSummary"></span>
+                <button class="btn btn-gold btn-sm" onclick="exportBatch()">⬇ Export CSV</button>
+              </div>
+              <div class="batch-table-wrap">
+                <table id="batchTable">
+                  <thead><tr id="batchHead"></tr></thead>
+                  <tbody id="batchBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /tab-batch -->
+
+    <!-- ══ CRS REFERENCE TAB ═══════════════════ -->
+    <div class="tab-panel" id="tab-info">
+      <div class="panel-body" id="crsRefPanel"></div>
+    </div>
+
+  </div><!-- /left-panel -->
+
+  <!-- ─── RIGHT PANEL ────────────────────────── -->
+  <div class="right-panel">
+
+    <!-- Map toolbar -->
+    <div class="map-header">
+      <h2>🗺 Map Visualization</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm"
+                onclick="map.setView([9.0820, 8.6753], 6)">
+          🏠 Nigeria Overview
+        </button>
+        <button class="btn btn-outline btn-sm" onclick="clearMarker()">
+          ✕ Clear Marker
+        </button>
+      </div>
+    </div>
+
+    <!-- Leaflet map -->
+    <div id="map"></div>
+
+    <!-- Last transformation summary -->
+    <div class="output-panel">
+      <h3>📊 Last Transformation Summary</h3>
+      <div id="outputSummary">
+        <div class="empty-state">
+          <div class="empty-icon">🧭</div>
+          <p>Transform coordinates to see results here and on the map.</p>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /right-panel -->
+
+</div><!-- /app-main -->
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════ -->
+<footer class="app-footer">
+  <div>
+    NigeriaGeo Pro &mdash; A Prototype Geospatial Coordinate Transformation Tool
+    designed for surveyors, GIS professionals, engineers and students working
+    with Nigerian spatial reference systems.
+  </div>
+
+  <div>
+    Developed by &mdash; Kafewo Ajiguabom Titus (Kafecodes)
+    &mdash; Geospatial Developer & Software Innovator.
+  </div>
+
+  <div>
+    Disclaimer: NigeriaGeo Pro is a prototype tool created for educational,
+    research and professional assistance purposes. Users are responsible for
+    verifying all coordinate outputs before use in official surveying,
+    engineering or cadastral submissions.
+  </div>
+</footer>
+
+<!-- ── Leaflet JS (must load before app.js) ── -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- ── Application JavaScript ── -->
+<script src="app.js"></script>
+<!-- ── Mobile panel toggle ── -->
+<script>
+  function showMobilePanel(panel) {
+    const leftPanel  = document.querySelector('.left-panel');
+    const rightPanel = document.querySelector('.right-panel');
+    const btnForm    = document.getElementById('toggleForm');
+    const btnMap     = document.getElementById('toggleMap');
+
+    if (panel === 'form') {
+      leftPanel.classList.remove('mobile-hidden');
+      rightPanel.classList.add('mobile-hidden');
+      btnForm.classList.add('active');
+      btnMap.classList.remove('active');
+    } else {
+      rightPanel.classList.remove('mobile-hidden');
+      leftPanel.classList.add('mobile-hidden');
+      btnMap.classList.add('active');
+      btnForm.classList.remove('active');
+      // Force Leaflet to recalculate map size after it becomes visible
+      setTimeout(function() {
+        if (window.map) { window.map.invalidateSize(); }
+      }, 50);
+    }
+  }
+</script>
+
+</body>
+</html>
